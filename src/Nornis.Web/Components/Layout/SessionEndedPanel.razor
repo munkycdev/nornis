@@ -1,0 +1,69 @@
+@implements IDisposable
+@inject NornisApiClient Api
+@inject NavigationManager Nav
+
+@* Stands in for the whole member app once the API has turned this circuit's token down: nothing
+   the session loaded stays on screen for whoever is in front of it. *@
+<div class="nornis-session-ended" role="alert">
+    <MudPaper Elevation="0" Class="nornis-card nornis-card-pad nornis-comingsoon nornis-session-ended-card">
+        <Stonemark Kind="StonemarkKind.Branch" Class="nornis-comingsoon-mark" />
+        <MudText Typo="Typo.h5" Class="nornis-serif">Your session has ended</MudText>
+        <MudText Typo="Typo.body1" Class="nornis-comingsoon-text mt-2">
+            Sign in again to pick up where you were. Anything you were writing in a notes editor is
+            kept on this device and comes back when you open it again.
+        </MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-4" OnClick="SignInAgain">
+            Sign in again
+        </MudButton>
+    </MudPaper>
+</div>
+
+@code {
+    private readonly CancellationTokenSource _probeCts = new();
+
+    protected override void OnInitialized()
+    {
+        // Prerender has no circuit to keep alive, and its DI scope is discarded with it.
+        if (RendererInfo.IsInteractive)
+        {
+            _ = ProbeAsync(_probeCts.Token);
+        }
+    }
+
+    /// <summary>
+    /// A full document load — not a circuit navigation — so the request runs the cookie path:
+    /// <c>Auth0TokenRefresher.ValidatePrincipalAsync</c> either refreshes the tokens and writes
+    /// them back into the cookie, so the same page simply comes back, or rejects the principal and
+    /// the router sends the browser to Auth0. A circuit can do neither for itself: it makes no full
+    /// HTTP requests, and a cookie cannot be rewritten over an established SignalR connection.
+    /// </summary>
+    private void SignInAgain() => Nav.NavigateTo(Nav.Uri, forceLoad: true);
+
+    /// <summary>
+    /// The slow probe the sidebar's poll used to run while expired: each attempt goes back through
+    /// the token refresher, so when the failure was transient (an Auth0 blip) one working answer
+    /// clears <see cref="AuthSessionState"/> through the API client and the layout puts the app
+    /// back without the user doing anything.
+    /// </summary>
+    private async Task ProbeAsync(CancellationToken ct)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(NavActivityCadence.Expired);
+            while (await timer.WaitForNextTickAsync(ct))
+            {
+                await Api.GetWorldsAsync(ct);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Disposed: the session came back, or the circuit went.
+        }
+    }
+
+    public void Dispose()
+    {
+        _probeCts.Cancel();
+        _probeCts.Dispose();
+    }
+}

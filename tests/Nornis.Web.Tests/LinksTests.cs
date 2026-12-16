@@ -17,6 +17,18 @@ public class LinksTests
     private static readonly Guid Id = Guid.Parse("11111111-1111-1111-1111-111111111111");
 
     [Test]
+    public void SignIn_CarriesItsReturnAddress_Escaped()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(Links.SignIn("/dashboard"), Is.EqualTo("/account/login?returnUrl=%2Fdashboard"));
+            Assert.That(Links.SignIn("/sources?type=Session"),
+                Is.EqualTo("/account/login?returnUrl=%2Fsources%3Ftype%3DSession"),
+                "a query in the return address stays inside it");
+        });
+    }
+
+    [Test]
     public void SlugWins_IdIsTheFallback()
     {
         Assert.Multiple(() =>

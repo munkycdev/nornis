@@ -3901,6 +3901,26 @@ a.nornis-cite:hover {
     justify-content: center;
 }
 
+/* Outside the member app (MemberShell): a signed-out page on its way to sign-in, or the panel
+   that replaces everything once the session has ended. No sidebar, no top bar. */
+.nornis-bare {
+    min-height: 100dvh;
+    background: var(--mud-palette-background);
+    color: var(--mud-palette-text-primary);
+}
+
+.nornis-session-ended {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.nornis-session-ended-card {
+    width: min(560px, 100%);
+}
+
 .nornis-map-viewer {
     position: relative;
     display: inline-block;

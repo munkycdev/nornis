@@ -18,8 +18,10 @@ namespace Nornis.Web.Tests.Components;
 /// The 401 storm of 2026-07-27: a circuit whose token could no longer be refreshed kept polling
 /// the activity endpoint at full cadence — ~400 unauthorized requests over three hours — and the
 /// badge failed silently, so the one person who could fix it never knew. These tests cover the
-/// wiring that ends both halves: the poll's 401 flips <see cref="AuthSessionState"/>, the nav
-/// shows the state, and a recovered session clears it again without a reload.
+/// wiring that ends both halves: the poll's 401 flips <see cref="AuthSessionState"/>, and a
+/// recovered session clears it again without a reload. Showing the state is no longer the nav's
+/// job: since 2026-12-16 <c>MainLayout</c> replaces the whole app, nav included, with the
+/// session-ended panel (see <see cref="MainLayoutSessionTests"/>).
 /// </summary>
 [TestFixture]
 [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
@@ -88,55 +90,43 @@ public class NavMenuSessionExpiryTests : BunitContext
     }
 
     [Test]
-    public async Task AnUnauthorizedPoll_ShowsTheSessionExpiredBanner()
+    public async Task AnUnauthorizedPoll_MarksTheSessionExpired()
     {
         // The person whose poll is failing is the one person the failure was invisible to.
         _handler.ActivityRespondsUnauthorized = true;
 
-        var cut = await RenderNavAsync();
+        await RenderNavAsync();
 
-        Assert.Multiple(() =>
-        {
-            Assert.That(_authSession.Expired, Is.True,
-                "the poll's own 401 is what marks the session expired");
-            Assert.That(cut.Markup, Does.Contain("Your session has expired"));
-            Assert.That(cut.Markup, Does.Contain("Sign in again"));
-        });
+        Assert.That(_authSession.Expired, Is.True, "the poll's own 401 is what marks the session expired");
     }
 
     [Test]
-    public async Task AWorkingSession_ShowsNoBanner()
+    public async Task AWorkingSession_IsNotMarkedExpired()
     {
-        var cut = await RenderNavAsync();
+        await RenderNavAsync();
 
-        Assert.That(cut.Markup, Does.Not.Contain("Your session has expired"));
+        Assert.That(_authSession.Expired, Is.False);
     }
 
     [Test]
-
     [Category("Authorization")]
-    public async Task ARecoveredSession_ClearsTheBannerWithoutAReload()
+    public async Task ARecoveredSession_ClearsTheStateWithoutAReload()
     {
-        // A failed token refresh can be transient. The slow probe (or any successful call) goes
-        // back through the refresher; one working answer must put the nav back to normal, or the
-        // banner cries wolf after every blip.
+        // A failed token refresh can be transient. Any successful call goes back through the
+        // refresher; one working answer must clear the state, or the app stays hidden after a blip.
         _handler.ActivityRespondsUnauthorized = true;
         var cut = await RenderNavAsync();
-        Assert.That(cut.Markup, Does.Contain("Your session has expired"), "arranged: expired");
+        Assert.That(_authSession.Expired, Is.True, "arranged: expired");
 
         _handler.ActivityRespondsUnauthorized = false;
 
-        // Returning to the tab forces a refresh — the cheapest in-test stand-in for the probe.
+        // Returning to the tab forces a refresh — the cheapest in-test stand-in for a probe.
         var nav = cut.FindComponent<NavMenu>().Instance;
         await nav.OnTabVisibilityChanged(false);
         await nav.OnTabVisibilityChanged(true);
         await WaitForQuietAsync();
 
-        Assert.Multiple(() =>
-        {
-            Assert.That(_authSession.Expired, Is.False);
-            Assert.That(cut.Markup, Does.Not.Contain("Your session has expired"));
-        });
+        Assert.That(_authSession.Expired, Is.False);
     }
 
     private sealed class StubHandler : HttpMessageHandler

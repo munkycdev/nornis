@@ -22,7 +22,9 @@
                 </MudButton>
             </Authorized>
             <NotAuthorized>
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/dashboard" Class="nornis-public-signin">
+                @* Straight to sign-in as a full page load, not to /dashboard inside this signed-out
+                   circuit, where the member route can only redirect. *@
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="@Links.SignIn("/dashboard")" Class="nornis-public-signin">
                     Sign in
                 </MudButton>
             </NotAuthorized>

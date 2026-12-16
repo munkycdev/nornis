@@ -122,11 +122,12 @@
                     </MudButton>
                 </Authorized>
                 <NotAuthorized>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Href="/start/demo"
+                    @* Signed out, each goes to sign-in first (see PublicLayout's Sign in). *@
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Href="@Links.SignIn("/start/demo")"
                                EndIcon="@Icons.Material.Filled.ArrowForward">
                         Sign in and explore a ready-made world
                     </MudButton>
-                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Large" Href="/dashboard">
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Large" Href="@Links.SignIn("/dashboard")">
                         Start with your own campaign
                     </MudButton>
                 </NotAuthorized>

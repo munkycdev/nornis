@@ -7,6 +7,8 @@
 @inject ThemeState Theme
 @inject NavigationManager Nav
 @inject IJSRuntime JS
+@inject AuthSessionState AuthSession
+@inject Nornis.Web.Authentication.AuthFeature Auth
 
 @* The provider takes the resolved answer; the layout feeds the device's preference in and
    watches it itself, so an explicit choice is never overwritten by a system change. *@
@@ -14,73 +16,92 @@
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
-<QuickSwitcher />
+@* The member app is drawn only for a signed-in circuit whose token the API still accepts; the
+   rule is MemberShell's. Signed out, the page (RedirectToLogin on its way to Auth0, or an anonymous
+   page like /Error) is drawn alone. Expired, the session-ended panel replaces everything, page
+   and sidebar alike, until a call succeeds again or the user signs back in. *@
+@switch (CurrentView)
+{
+    case MemberShellView.Bare:
+        <div class="nornis-bare @(Theme.IsDark ? "nornis-dark" : null)">@Body</div>
+        break;
 
-<MudLayout Class="@(Theme.IsDark ? "nornis-dark" : null)">
-    @* Persistent from md up; below that it closes itself and reopens as an overlay from the topbar. *@
-    @* Wider than MudBlazor's 240px default: the world switcher at the top of the drawer is the
-       widest thing in it, and at 240 a world name landed on top of its chevron. *@
-    <MudDrawer @bind-Open="_navOpen"
-               Fixed="true"
-               Width="272px"
-               Elevation="0"
-               Variant="DrawerVariant.Responsive"
-               Breakpoint="Breakpoint.Md"
-               Class="nornis-sidebar">
-        <NavMenu OnCollapse="ToggleNav" />
-    </MudDrawer>
-
-    <MudMainContent Class="nornis-main">
-        @* Rendered only when it has something in it — search needs a world, and the menu
-           button only appears once the drawer has closed itself. *@
-        @if (!_navOpen || Worlds.Current is not null)
-        {
-            <header class="nornis-topbar">
-                @if (!_navOpen)
-                {
-                    <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" OnClick="ToggleNav" aria-label="Show navigation" />
-                }
-                <Breadcrumb OnWorldClick="WorldMenu.Open" />
-                <div class="flex-grow-1"></div>
-                <GmNoteButton />
-            </header>
-        }
-
-        @* The pane under the top bar: on a desktop window it is what scrolls, not the window, so the
-           top bar stays put (see "App shell" in app.css). The footer scrolls with the page. *@
-        <div class="nornis-pane">
-            <div class="nornis-page">
-                @* Boot gate: nothing world-scoped renders until the saved world selection is
-                   restored — otherwise pages flash the wrong world's content and re-fetch. *@
-                @if (Worlds.Ready)
-                {
-                    @Body
-                }
-                else
-                {
-                    <div class="nornis-boot" aria-busy="true" aria-label="Loading">
-                        <MudProgressCircular Indeterminate="true" Color="Color.Secondary" Size="Size.Large" />
-                    </div>
-                }
-            </div>
-
-            <footer class="nornis-footer">
-                <nav class="nornis-footer-links" aria-label="Legal and info">
-                    <a href="/about">About</a>
-                    <a href="/features">Features</a>
-                    <a href="/changelog">Changelog</a>
-                    <a href="/privacy">Privacy</a>
-                    <a href="/terms">Terms</a>
-                    <a href="/licenses">Licenses</a>
-                </nav>
-                <span class="nornis-footer-made">Made with ❤️ by 👨 and 🤖 for people who love 🎲</span>
-                <a href="/welcome" class="nornis-footer-version">© @DateTime.UtcNow.Year Nornis · v@(Nornis.Web.AppVersion.Display)</a>
-            </footer>
+    case MemberShellView.SessionEnded:
+        <div class="nornis-bare @(Theme.IsDark ? "nornis-dark" : null)">
+            <SessionEndedPanel />
         </div>
+        break;
 
-        <TutorialChecklist />
-    </MudMainContent>
-</MudLayout>
+    default:
+        <QuickSwitcher />
+
+        <MudLayout Class="@(Theme.IsDark ? "nornis-dark" : null)">
+            @* Persistent from md up; below that it closes itself and reopens as an overlay from the topbar. *@
+            @* Wider than MudBlazor's 240px default: the world switcher at the top of the drawer is the
+               widest thing in it, and at 240 a world name landed on top of its chevron. *@
+            <MudDrawer @bind-Open="_navOpen"
+                       Fixed="true"
+                       Width="272px"
+                       Elevation="0"
+                       Variant="DrawerVariant.Responsive"
+                       Breakpoint="Breakpoint.Md"
+                       Class="nornis-sidebar">
+                <NavMenu OnCollapse="ToggleNav" />
+            </MudDrawer>
+
+            <MudMainContent Class="nornis-main">
+                @* Rendered only when it has something in it — search needs a world, and the menu
+                   button only appears once the drawer has closed itself. *@
+                @if (!_navOpen || Worlds.Current is not null)
+                {
+                    <header class="nornis-topbar">
+                        @if (!_navOpen)
+                        {
+                            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" OnClick="ToggleNav" aria-label="Show navigation" />
+                        }
+                        <Breadcrumb OnWorldClick="WorldMenu.Open" />
+                        <div class="flex-grow-1"></div>
+                        <GmNoteButton />
+                    </header>
+                }
+
+                @* The pane under the top bar: on a desktop window it is what scrolls, not the window, so the
+                   top bar stays put (see "App shell" in app.css). The footer scrolls with the page. *@
+                <div class="nornis-pane">
+                    <div class="nornis-page">
+                        @* Boot gate: nothing world-scoped renders until the saved world selection is
+                           restored — otherwise pages flash the wrong world's content and re-fetch. *@
+                        @if (Worlds.Ready)
+                        {
+                            @Body
+                        }
+                        else
+                        {
+                            <div class="nornis-boot" aria-busy="true" aria-label="Loading">
+                                <MudProgressCircular Indeterminate="true" Color="Color.Secondary" Size="Size.Large" />
+                            </div>
+                        }
+                    </div>
+
+                    <footer class="nornis-footer">
+                        <nav class="nornis-footer-links" aria-label="Legal and info">
+                            <a href="/about">About</a>
+                            <a href="/features">Features</a>
+                            <a href="/changelog">Changelog</a>
+                            <a href="/privacy">Privacy</a>
+                            <a href="/terms">Terms</a>
+                            <a href="/licenses">Licenses</a>
+                        </nav>
+                        <span class="nornis-footer-made">Made with ❤️ by 👨 and 🤖 for people who love 🎲</span>
+                        <a href="/welcome" class="nornis-footer-version">© @DateTime.UtcNow.Year Nornis · v@(Nornis.Web.AppVersion.Display)</a>
+                    </footer>
+                </div>
+
+                <TutorialChecklist />
+            </MudMainContent>
+        </MudLayout>
+        break;
+}
 
 @code {
     private bool _navOpen = true;
@@ -90,8 +111,17 @@
 
     private void ToggleNav() => _navOpen = !_navOpen;
 
+    /// <summary>Who the circuit was opened for. Present because Program adds the cascade.</summary>
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    private bool _signedIn;
+
+    private MemberShellView CurrentView => MemberShell.Decide(Auth.Enabled, _signedIn, AuthSession.Expired);
+
     protected override void OnInitialized()
     {
+        AuthSession.Changed += OnAuthSessionChanged;
         Worlds.Changed += OnWorldChanged;
         Theme.Changed += OnThemeChanged;
         Nav.LocationChanged += OnLocationChanged;
@@ -99,6 +129,23 @@
         _path = PathOf(Nav.Uri);
         Crumbs.SetFromRoute(Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0]);
     }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _signedIn = AuthState is not null && (await AuthState).User.Identity?.IsAuthenticated == true;
+    }
+
+    // A 401 anywhere hides the app; the first working answer afterwards brings it back. The refused
+    // call may have been the world list itself, which would otherwise come back as "No world yet".
+    private void OnAuthSessionChanged() => InvokeAsync(async () =>
+    {
+        if (!AuthSession.Expired && Worlds.LoadError is not null)
+        {
+            await Worlds.ReloadAsync();
+        }
+
+        StateHasChanged();
+    });
 
     // The top bar comes and goes with the world selection, so it has to re-render on change.
     private void OnWorldChanged() => InvokeAsync(StateHasChanged);
@@ -189,6 +236,7 @@
 
     public async ValueTask DisposeAsync()
     {
+        AuthSession.Changed -= OnAuthSessionChanged;
         Worlds.Changed -= OnWorldChanged;
         Theme.Changed -= OnThemeChanged;
         Nav.LocationChanged -= OnLocationChanged;
