@@ -26,6 +26,13 @@ public static class Links
     /// <summary>The check-in page (feature 44): the questions, the longer list, the standing instructions.</summary>
     public const string CheckIn = "/check-in";
 
+    /// <summary>
+    /// Sign in, then land on <paramref name="returnUrl"/>. Not a Blazor route, so a link to it is
+    /// always a full page load: the sign-in happens on a fresh request, never inside a circuit
+    /// that was opened signed out. Mapped only when Auth0 is configured.
+    /// </summary>
+    public static string SignIn(string returnUrl) => $"/account/login?returnUrl={Uri.EscapeDataString(returnUrl)}";
+
     public static string Campaign(string? slug, Guid id) => $"/campaigns/{Key(slug, id)}";
 
     public static string Character(string? slug, Guid id) => $"/characters/{Key(slug, id)}";

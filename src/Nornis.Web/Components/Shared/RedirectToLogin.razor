@@ -1,6 +1,11 @@
 @inject NavigationManager Nav
 
+@* Drawn while the browser leaves for Auth0. MainLayout shows nothing of the member app around it. *@
+<div class="nornis-boot" aria-busy="true" aria-label="Signing in">
+    <MudProgressCircular Indeterminate="true" Color="Color.Secondary" Size="Size.Large" />
+</div>
+
 @code {
     protected override void OnInitialized() =>
-        Nav.NavigateTo($"/account/login?returnUrl={Uri.EscapeDataString(new Uri(Nav.Uri).PathAndQuery)}", forceLoad: true);
+        Nav.NavigateTo(Links.SignIn(new Uri(Nav.Uri).PathAndQuery), forceLoad: true);
 }
