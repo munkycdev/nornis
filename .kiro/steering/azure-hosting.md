@@ -9,6 +9,10 @@
 > `https://nornis.app` and there are no former hosts, so nothing redirects until the settings
 > change on `ca-nornis-web`. The Web refuses to start on a setting that would loop. The API's
 > address and its Auth0 identifier (`https://api.nornis.app`) don't change with this.
+> *(2026-12-26, later the same day: switched. The Web is at `https://nornis.munkyc.dev` and
+> `nornis.app` redirects there by 302. Read `https://nornis.app` as that address here and in
+> `architecture.md`. The storage account's five CORS rules became four, one of them for
+> `https://*.munkyc.dev`; five is Azure's limit.)*
 
 > **Amendment (July 2026):** MVP hosting runs on **Azure Container Apps**, not AKS —
 > same containers and ACR as spec'd below, but no cluster to operate: built-in HTTPS

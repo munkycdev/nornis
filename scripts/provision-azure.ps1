@@ -62,9 +62,9 @@ param(
     [string]$BibliotaphBaseUrl = "https://bibliotaph.online",
     [string]$BibliotaphClientId = "",
     [string]$BibliotaphProviderClientId = "",
-    [string]$WebOrigin = "https://nornis.app",
+    [string]$WebOrigin = "https://nornis.munkyc.dev",
     # Hosts the web app used to have. Page visits there redirect to $WebOrigin; empty means none do.
-    [string[]]$FormerWebHosts = @(),
+    [string[]]$FormerWebHosts = @("nornis.app"),
     [string]$AppInsights = "appi-nornis",
     [string]$ImageTag = "bootstrap",
     # Auth0 tenant wiring. None of these are secrets — the client secret is the only one, and
@@ -212,20 +212,31 @@ $apiEnv = @(
 )
 $apiSecrets += $bibliotaphSecrets
 $apiEnv += $bibliotaphEnv
+
+# Browsers reach blob storage from these origins. Through the management plane, because the
+# account refuses the shared key that "az storage cors" signs with. Azure allows five rules per
+# service, so each is added once and the account's others are left as they are.
+$corsRules = az storage account blob-service-properties cors-rule list -g $StorageRg -n $StorageAccount -o json | ConvertFrom-Json
+function Test-CorsOrigin([string]$Origin) { [bool]($corsRules | Where-Object { @($_.allowedOrigins) -contains $Origin }) }
+
+# Uploads are PUT straight from the page to a SAS URL. The wildcard also covers the other
+# munkyc.dev apps; a rule only says whose scripts may ask, and the SAS is still what lets them in.
+$munkycOrigins = "https://*.munkyc.dev"
+if (-not (Test-CorsOrigin $munkycOrigins)) {
+    az storage account blob-service-properties cors-rule add -g $StorageRg -n $StorageAccount --origins $munkycOrigins `
+        --methods GET HEAD PUT OPTIONS --allowed-headers "*" --exposed-headers "*" --max-age 3600 -o none
+}
 if ($BibliotaphProviderClientId) {
     # Bibliotaph's own application: its tokens reach only api/bibliotaph/v1.
     $apiEnv += "Bibliotaph__ProviderClientId=$BibliotaphProviderClientId"
 
     # Bibliotaph's reader reads uploaded books straight from blob storage, by byte range, from
-    # its own origin, through the read links api/bibliotaph/v1 hands out. Added once; the
-    # account's other CORS rules are left as they are.
+    # its own origin, through the read links api/bibliotaph/v1 hands out.
     $bibliotaphOrigin = $BibliotaphBaseUrl.TrimEnd('/')
-    $corsRules = az storage cors list --services b --account-name $StorageAccount -o json | ConvertFrom-Json
-    $hasBibliotaphRule = $corsRules | Where-Object { (@($_.AllowedOrigins) -join ',') -split ',' -contains $bibliotaphOrigin }
-    if (-not $hasBibliotaphRule) {
-        az storage cors add --services b --account-name $StorageAccount --origins $bibliotaphOrigin `
-            --methods GET HEAD OPTIONS --allowed-headers "Range,If-Match,If-None-Match,If-Modified-Since" `
-            --exposed-headers "Content-Range,Content-Length,Accept-Ranges,ETag,Last-Modified" --max-age 3600 -o none
+    if (-not (Test-CorsOrigin $bibliotaphOrigin)) {
+        az storage account blob-service-properties cors-rule add -g $StorageRg -n $StorageAccount --origins $bibliotaphOrigin `
+            --methods GET HEAD OPTIONS --allowed-headers Range If-Match If-None-Match If-Modified-Since `
+            --exposed-headers Content-Range Content-Length Accept-Ranges ETag Last-Modified --max-age 3600 -o none
     }
 }
 if ($BibliotaphClientId) {
