@@ -205,7 +205,7 @@ jobs:
           # api and web run at minReplicas=1, so a swap is the only time they are ever cold —
           # spending that cost here means the first human request does not, and stops a
           # healthy-but-cold system from rendering as a red status page.
-          curl -fsS -o /dev/null https://nornis.app/ || true
+          curl -fsS -o /dev/null https://nornis.munkyc.dev/ || true
           for _ in 1 2 3; do
             curl -fsS -o /dev/null https://api.nornis.app/status || true
             sleep 2
