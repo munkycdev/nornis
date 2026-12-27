@@ -4,7 +4,7 @@ namespace Nornis.Domain.Entities;
 
 /// <summary>
 /// A reusable invitation link to a world. A GM mints one, shares the resulting
-/// <c>nornis.app/invite/{Code}</c> URL, and anyone who opens it and authenticates joins
+/// <c>nornis.munkyc.dev/invite/{Code}</c> URL, and anyone who opens it and authenticates joins
 /// the world with <see cref="Role"/>. Reusable (not single-use) but bounded by optional
 /// expiry and use-count limits, and revocable at any time.
 /// </summary>

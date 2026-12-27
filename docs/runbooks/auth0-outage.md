@@ -5,7 +5,7 @@
 Nobody can sign in. Existing sessions keep working until their tokens expire, so this
 often arrives as a trickle rather than a cliff — a few users at first, then everyone.
 
-Nothing fires. Both availability tests stay green: `nornis.app/welcome` is a public page
+Nothing fires. Both availability tests stay green: `nornis.munkyc.dev/welcome` is a public page
 that renders without Auth0, and `api.nornis.app/health` reports on migrations, not identity.
 `/status` will be **entirely green** too: Auth0 is not one of the five dependency checks,
 because the API validates JWTs against cached signing keys and does not call Auth0 per
@@ -77,8 +77,8 @@ az containerapp update -n ca-nornis-web -g rg-nornis \
 ```
 
 **Callback URL rejected** (`redirect_uri` mismatch in the error): the allowed callback and
-logout URLs in the Auth0 application must include `https://nornis.app/signin-oidc` and
-`https://nornis.app/welcome`. Fix in the Auth0 dashboard, not in code.
+logout URLs in the Auth0 application must include `https://nornis.munkyc.dev/signin-oidc` and
+`https://nornis.munkyc.dev/welcome`. Fix in the Auth0 dashboard, not in code.
 
 ## Verify
 
@@ -86,7 +86,7 @@ Sign in from a private window — an existing session will succeed regardless of
 problem is fixed, which makes an ordinary browser useless as a test here.
 
 ```bash
-curl -s -o /dev/null -w "web [%{http_code}]\n" https://nornis.app/    # 302 to Auth0
+curl -s -o /dev/null -w "web [%{http_code}]\n" https://nornis.munkyc.dev/    # 302 to Auth0
 ```
 
 ## Notes

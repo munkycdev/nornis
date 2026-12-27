@@ -24,7 +24,7 @@ public class World
     /// </summary>
     public decimal? DailyAiBudgetUsd { get; set; }
 
-    /// <summary>GM-chosen URL slug for public read-only access (nornis.app/w/{slug}).
+    /// <summary>GM-chosen URL slug for public read-only access (nornis.munkyc.dev/w/{slug}).
     /// Kept when access is toggled off, so re-enabling restores the same link.</summary>
     public string? PublicSlug { get; set; }
 
