@@ -1,5 +1,15 @@
 # Azure Hosting and Infrastructure
 
+> **Amendment (2026-12-26): the Web's address is configuration.** Dave is moving Nornis from
+> `nornis.app` to `nornis.munkyc.dev`, with the old address redirecting. The Web reads its public
+> address from `Site:PublicUrl` (`SiteAddress`, the one place it lives) and the hosts it used to
+> have from `Site:FormerHosts`. A page visit at a former host redirects to the same page at the
+> public address, by 302, or by 301 once `Site:MovedPermanently` is set; sign-in callbacks, the
+> circuit, assets, images and `/health` keep answering at both. As shipped the address is
+> `https://nornis.app` and there are no former hosts, so nothing redirects until the settings
+> change on `ca-nornis-web`. The Web refuses to start on a setting that would loop. The API's
+> address and its Auth0 identifier (`https://api.nornis.app`) don't change with this.
+
 > **Amendment (July 2026):** MVP hosting runs on **Azure Container Apps**, not AKS —
 > same containers and ACR as spec'd below, but no cluster to operate: built-in HTTPS
 > ingress, sticky sessions for the Blazor Server circuit, and a KEDA Service Bus scale
