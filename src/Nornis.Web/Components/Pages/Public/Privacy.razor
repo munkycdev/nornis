@@ -1,5 +1,6 @@
 @page "/privacy"
 @layout PublicLayout
+@inject SiteAddress Site
 
 <PageTitle>Privacy Policy — Nornis</PageTitle>
 
@@ -37,7 +38,7 @@
     <h2>Public sharing</h2>
     <p>
         Public sharing is off by default. A world's GM can turn on a read-only public link —
-        nornis.app/w/… — and switch it off again at any time. While it's on, anyone with the
+        @(Site.PublicWorldPrefix)… — and switch it off again at any time. While it's on, anyone with the
         link can read the world without signing in or creating an account, but only its
         party-visible material: a public visitor is treated as an anonymous Observer, so private
         and GM-only items never appear. What's shared is limited to the world's Overview, Codex,

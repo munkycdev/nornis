@@ -1,5 +1,14 @@
 # UI Design System
 
+> **Amendment (2026-12-26, Nornis 3.44, "this app has siblings"):** Dave asked for one bar shared
+> by every munkyc.dev app, leading back to munkyc.dev. `MunkycBar` is the last thing on every
+> public page and on every page of the member app, below that page's own footer; the ink canvas
+> and a workspace (Capture, Prep's Design) have no footer and no bar. It is the one element that
+> ignores the theme: its dark ground, contour lines, colours and two typefaces are the same in
+> every app and in light and dark, so they are literals in `app.css` and not tokens. Nothing else
+> may borrow them. Its words are fixed too: the fonts hold only the letters they use. With it,
+> a page shorter than the window now ends at the window's foot.
+
 > **Amendment (2026-11-12, Nornis 3.40, "the sources list opens on the sessions"):** Dave asked
 > for the Sources list to be filterable by type and to open on session notes. It has a Type row
 > above the Status row, the Codex's pattern (several chips or All). With no `?type=` it shows the

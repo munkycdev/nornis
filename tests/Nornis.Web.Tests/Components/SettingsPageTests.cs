@@ -7,6 +7,7 @@ using Microsoft.JSInterop;
 using MudBlazor;
 using MudBlazor.Services;
 using Nornis.Web.ApiClient;
+using Nornis.Web.Navigation;
 using Nornis.Web.State;
 using NUnit.Framework;
 using AdminPage = Nornis.Web.Components.Pages.Admin;
@@ -41,6 +42,7 @@ public class SettingsPageTests : BunitContext
         Services.AddSingleton(signal);
         Services.AddSingleton(api);
         Services.AddSingleton(new BreadcrumbState());
+        Services.AddSingleton(new SiteAddress("https://nornis.app"));
         Services.AddSingleton(sp => new WorldState(api, viewAs, sp.GetRequiredService<IJSRuntime>()));
 
         JSInterop.Mode = JSRuntimeMode.Loose;

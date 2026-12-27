@@ -66,7 +66,7 @@
                 }
 
                 @* The pane under the top bar: on a desktop window it is what scrolls, not the window, so the
-                   top bar stays put (see "App shell" in app.css). The footer scrolls with the page. *@
+                   top bar stays put (see "App shell" in app.css). The footer and the munkyc.dev bar scroll with the page. *@
                 <div class="nornis-pane">
                     <div class="nornis-page">
                         @* Boot gate: nothing world-scoped renders until the saved world selection is
@@ -95,6 +95,8 @@
                         <span class="nornis-footer-made">Made with ❤️ by 👨 and 🤖 for people who love 🎲</span>
                         <a href="/welcome" class="nornis-footer-version">© @DateTime.UtcNow.Year Nornis · v@(Nornis.Web.AppVersion.Display)</a>
                     </footer>
+
+                    <MunkycBar />
                 </div>
 
                 <TutorialChecklist />

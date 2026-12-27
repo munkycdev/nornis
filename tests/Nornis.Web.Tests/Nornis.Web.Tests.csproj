@@ -15,6 +15,7 @@
          high-severity advisories. Same reason as above: pin the patched line. -->
     <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.1" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
     <PackageReference Include="NUnit" Version="5.0.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
   </ItemGroup>

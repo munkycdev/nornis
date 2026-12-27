@@ -7,6 +7,7 @@ using MudBlazor.Services;
 using Nornis.Web.ApiClient;
 using Nornis.Web.Authentication;
 using Nornis.Web.Components;
+using Nornis.Web.Navigation;
 using OpenTelemetry.Instrumentation.AspNetCore;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -44,6 +45,9 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddMudServices();
+
+var site = SiteAddress.From(builder.Configuration);
+builder.Services.AddSingleton(site);
 
 // Compresses the Blazor Server payloads and any dynamically-served content. Static assets are
 // handled separately by MapStaticAssets, which serves precompressed files built at publish time
@@ -212,6 +216,9 @@ forwardedOptions.KnownIPNetworks.Clear();
 forwardedOptions.KnownProxies.Clear();
 app.UseForwardedHeaders(forwardedOptions);
 
+// Ahead of the https redirect, so http at a former host reaches the public address in one hop.
+app.UseFormerHostRedirect(site);
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
@@ -236,7 +243,8 @@ if (authEnabled)
         Results.Challenge(new Microsoft.AspNetCore.Authentication.AuthenticationProperties
         {
             RedirectUri = string.IsNullOrEmpty(returnUrl) || !returnUrl.StartsWith('/') ? "/" : returnUrl
-        }, [OpenIdConnectDefaults.AuthenticationScheme]));
+        }, [OpenIdConnectDefaults.AuthenticationScheme]))
+        .MovesWithTheSite();
 
     app.MapGet("/account/logout", () =>
         Results.SignOut(new Microsoft.AspNetCore.Authentication.AuthenticationProperties { RedirectUri = "/welcome" },
@@ -273,7 +281,8 @@ app.MapGet(healthPath, () => Results.Json(new { status = "Healthy" })).AllowAnon
 // page sends them to the sign-in screen without ever showing what Nornis is.
 app.MapGet("/", (HttpContext context) =>
         Results.LocalRedirect(context.User.Identity?.IsAuthenticated == true ? "/dashboard" : "/welcome"))
-    .AllowAnonymous();
+    .AllowAnonymous()
+    .MovesWithTheSite();
 
 // Bibliotaph covers (feature 31) for <img> tags: the browser has a cookie, not a token, so this
 // forwards with the member's token and lets the browser keep the image for a day.

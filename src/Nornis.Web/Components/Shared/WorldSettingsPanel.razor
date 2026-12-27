@@ -2,6 +2,7 @@
 @inject NornisApiClient Api
 @inject ISnackbar Snackbar
 @inject IJSRuntime JS
+@inject SiteAddress Site
 
 @* One group of the world's settings as a card with its own Save (Nornis 3.23). The Settings page
    owns the form, so what was typed on a tab survives moving to another; this card sends only its
@@ -31,7 +32,7 @@
                           Placeholder="@SuggestedSlug" MaxLength="60"
                           HelperText="Lowercase letters, digits, and hyphens (3–60 characters)."
                           Variant="Variant.Outlined" Class="mb-2"
-                          Adornment="Adornment.Start" AdornmentText="nornis.app/w/" />
+                          Adornment="Adornment.Start" AdornmentText="@Site.PublicWorldPrefix" />
             <div class="d-flex align-center flex-wrap gap-3 mb-3">
                 <MudSwitch T="bool" @bind-Value="Form.PublicAccessEnabled" Color="Color.Secondary"
                            Label="Publicly accessible" Disabled="@(string.IsNullOrWhiteSpace(Form.PublicSlug))" />
@@ -170,12 +171,10 @@
             ? slug
             : "my-world";
 
-    private static string PublicUrlFor(string slug) => $"https://nornis.app/w/{slug.Trim().ToLowerInvariant()}";
-
     /// <summary>The address that works right now: the saved slug of a world saved as public.</summary>
     private string? SavedPublicUrl =>
         Worlds.Current is { PublicAccessEnabled: true, PublicSlug: { Length: > 0 } slug } world && world.Id == Form.WorldId
-            ? PublicUrlFor(slug)
+            ? Site.PublicWorldUrl(slug)
             : null;
 
     /// <summary>What Save would change about the link, said before it is pressed; null when nothing.</summary>
@@ -194,7 +193,7 @@
                 return SavedPublicUrl is null ? null : "After you save, the link above stops working.";
             }
 
-            var next = PublicUrlFor(typed);
+            var next = Site.PublicWorldUrl(typed);
             return next == SavedPublicUrl ? null : $"After you save, the public link will be {next}.";
         }
     }
