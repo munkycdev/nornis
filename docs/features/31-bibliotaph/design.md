@@ -296,7 +296,7 @@ as the spec names the fields, with page indexes kept 0-based at this boundary an
   the user id, a PKCE verifier and a 10-minute expiry.
 - `AuthorizeUrlAsync(userId, state)` → the Auth0 authorize address for the Bibliotaph API
   audience, `scope=openid books:read tickets:write worlds:write offline_access`, the PKCE
-  challenge, `redirect_uri=https://api.nornis.app/bibliotaph/callback`, `state` as given.
+  challenge, `redirect_uri=https://api.nornis.munkyc.dev/bibliotaph/callback`, `state` as given.
   Refuses a state for another user or past its expiry.
 - `CompleteAsync(code, state)` → exchanges the code with the client secret and verifier,
   validates the ID token (issuer, audience = `Bibliotaph:ClientId`, signature from the
@@ -494,7 +494,7 @@ passing (pre-implementation check 5).
    and holds every member's session. The API is the process that uses it.
 3. **A dedicated Auth0 application** for Nornis → Bibliotaph, confidential, with
    authorization code and refresh token grants, rotation off, callback
-   `https://api.nornis.app/bibliotaph/callback`. Its secret goes to the API and Worker only.
+   `https://api.nornis.munkyc.dev/bibliotaph/callback`. Its secret goes to the API and Worker only.
    Reusing the Web's application would put that secret in the API too and tie the two flows'
    settings together.
 4. **A separate Data Protection ring** in its own container, not the Web's ring: the Web

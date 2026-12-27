@@ -19,7 +19,7 @@ So `worker-heartbeat` Unhealthy means specifically: **there is work outstanding 
 nothing has picked it up for more than fifteen minutes.**
 
 ```bash
-curl -s https://api.nornis.app/status
+curl -s https://api.nornis.munkyc.dev/status
 ```
 
 Degraded rather than Unhealthy usually means the worker is mid-cold-start against work
@@ -76,7 +76,7 @@ az servicebus queue show -g rg-nornis --namespace-name sb-nornis-dev -n source-e
   --query countDetails -o json
 
 # And the check agrees
-curl -s https://api.nornis.app/status
+curl -s https://api.nornis.munkyc.dev/status
 ```
 
 Done when `worker-heartbeat` is Healthy **and** the queue's active count is falling. A

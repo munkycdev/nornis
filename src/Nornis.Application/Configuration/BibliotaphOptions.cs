@@ -37,7 +37,7 @@ public class BibliotaphOptions
     /// Where Auth0 sends the browser back after the GM consents: the API's callback, which is the
     /// one registered on the "Nornis → Bibliotaph" application. API only.
     /// </summary>
-    public string CallbackUrl { get; set; } = "https://api.nornis.app/bibliotaph/callback";
+    public string CallbackUrl { get; set; } = "https://api.nornis.munkyc.dev/bibliotaph/callback";
 
     /// <summary>The scopes Nornis asks Bibliotaph for, as the contract names them.</summary>
     public const string Scopes = "openid books:read tickets:write worlds:write offline_access";

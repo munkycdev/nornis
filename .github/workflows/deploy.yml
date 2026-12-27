@@ -152,20 +152,20 @@ jobs:
           # control, and failing a release because Service Bus is having a moment would
           # train everyone to ignore a red pipeline.
           deadline=$((SECONDS + 180))
-          until [ "$(curl -fsS -o /dev/null -w '%{http_code}' https://api.nornis.app/health || true)" = "200" ]; do
+          until [ "$(curl -fsS -o /dev/null -w '%{http_code}' https://api.nornis.munkyc.dev/health || true)" = "200" ]; do
             if [ "$SECONDS" -ge "$deadline" ]; then
               # /health names what is failing, so this can say which of the two very
               # different failures happened instead of only that three minutes elapsed.
               # Still fails either way — a deploy sitting behind an unapplied migration is
               # broken, it is just broken in a way with a known five-line remedy.
-              body=$(curl -sS https://api.nornis.app/health || true)
+              body=$(curl -sS https://api.nornis.munkyc.dev/health || true)
               if echo "$body" | grep -q 'pending-migrations'; then
                 echo "::error::Migration not applied. Run \`dotnet ef database update\` against prod — docs/runbooks/migration-missed.md — then re-run this job."
               else
                 echo "::error::API /health did not return 200 within 3 minutes of the rollout."
               fi
               echo "$body"
-              curl -sS -i -o /dev/null -w 'status: %{http_code}\n' https://api.nornis.app/health || true
+              curl -sS -i -o /dev/null -w 'status: %{http_code}\n' https://api.nornis.munkyc.dev/health || true
               exit 1
             fi
             sleep 5
@@ -207,7 +207,7 @@ jobs:
           # healthy-but-cold system from rendering as a red status page.
           curl -fsS -o /dev/null https://nornis.munkyc.dev/ || true
           for _ in 1 2 3; do
-            curl -fsS -o /dev/null https://api.nornis.app/status || true
+            curl -fsS -o /dev/null https://api.nornis.munkyc.dev/status || true
             sleep 2
           done
 
@@ -219,7 +219,7 @@ jobs:
             echo ''
             echo '### Post-deploy status'
             echo '```json'
-            curl -sS https://api.nornis.app/status || true
+            curl -sS https://api.nornis.munkyc.dev/status || true
             echo ''
             echo '```'
           } >> $GITHUB_STEP_SUMMARY

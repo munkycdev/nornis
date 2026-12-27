@@ -95,7 +95,7 @@ public class BibliotaphConnectServiceTests
             Assert.That(url, Does.StartWith("https://auth.example/authorize?"));
             Assert.That(query["scope"], Is.EqualTo("openid books:read tickets:write worlds:write offline_access"));
             Assert.That(query["audience"], Is.EqualTo("https://bibliotaph.online/api"));
-            Assert.That(query["redirect_uri"], Is.EqualTo("https://api.nornis.app/bibliotaph/callback"));
+            Assert.That(query["redirect_uri"], Is.EqualTo("https://api.nornis.munkyc.dev/bibliotaph/callback"));
             Assert.That(query["code_challenge_method"], Is.EqualTo("S256"));
             Assert.That(query["state"], Is.EqualTo(state));
         });

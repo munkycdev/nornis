@@ -58,7 +58,7 @@ extraction. Do not resubmit the dead-lettered message — it will fail identical
 ## Verify
 
 ```bash
-curl -s https://api.nornis.app/status     # azure-openai Healthy
+curl -s https://api.nornis.munkyc.dev/status     # azure-openai Healthy
 ```
 
 Then exercise a real call — ask the Loremaster something in the app — and re-run the KQL
