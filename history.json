@@ -5884,5 +5884,49 @@
         "branch": 50
       }
     ]
+  },
+  {
+    "date": "2026-12-27T02:34:22Z",
+    "sha": "8ab1925",
+    "authorizationTests": 462,
+    "line": 80.4,
+    "branch": 66.7,
+    "assemblies": [
+      {
+        "name": "Nornis.Api",
+        "line": 83.7,
+        "branch": 75.5
+      },
+      {
+        "name": "Nornis.Application",
+        "line": 95.3,
+        "branch": 85.3
+      },
+      {
+        "name": "Nornis.Domain",
+        "line": 97.6,
+        "branch": 97.7
+      },
+      {
+        "name": "Nornis.Evals",
+        "line": 78.9,
+        "branch": 62.9
+      },
+      {
+        "name": "Nornis.Infrastructure",
+        "line": 91.3,
+        "branch": 75.2
+      },
+      {
+        "name": "Nornis.Web",
+        "line": 59.4,
+        "branch": 43.9
+      },
+      {
+        "name": "Nornis.Worker",
+        "line": 7.2,
+        "branch": 50
+      }
+    ]
   }
 ]
