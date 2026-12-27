@@ -63,6 +63,8 @@ param(
     [string]$BibliotaphClientId = "",
     [string]$BibliotaphProviderClientId = "",
     [string]$WebOrigin = "https://nornis.app",
+    # Hosts the web app used to have. Page visits there redirect to $WebOrigin; empty means none do.
+    [string[]]$FormerWebHosts = @(),
     [string]$AppInsights = "appi-nornis",
     [string]$ImageTag = "bootstrap",
     # Auth0 tenant wiring. None of these are secrets — the client secret is the only one, and
@@ -270,7 +272,11 @@ $webEnv = @(
     "Auth0__Audience=$Auth0Audience"
     # Required whenever Auth0 is configured: the app refuses to start without it.
     "DataProtection__KeyBlobUri=$blobServiceUri$KeyContainer/keys.xml"
+    "Site__PublicUrl=$WebOrigin"
 )
+for ($i = 0; $i -lt $FormerWebHosts.Count; $i++) {
+    $webEnv += "Site__FormerHosts__$i=$($FormerWebHosts[$i])"
+}
 if ($appInsightsConn) {
     $webSecrets += "appi-conn=$appInsightsConn"
     $webEnv     += "APPLICATIONINSIGHTS_CONNECTION_STRING=secretref:appi-conn"
