@@ -201,7 +201,7 @@ Coverage is signal here, never a gate — see
 ./scripts/crap-report.ps1           # rank methods by complexity against coverage
 ```
 
-Every push to `main` publishes both to <https://status.nornis.app> — per-assembly trend and
+Every push to `main` publishes both to <https://status.nornis.munkyc.dev> — per-assembly trend and
 the CRAP hotspot table, which is the test-writing backlog ordered by risk rather than by
 whatever a percentage is shouting about. The full annotated report stays a build artifact on
 the workflow run.
@@ -249,7 +249,7 @@ Infrastructure is provisioned by [`scripts/provision-azure.ps1`](scripts/provisi
 |---|---|
 | `GET /health` (API) | *Is this deploy broken?* Pending migrations only; names whatever is failing. Backs the Container Apps readiness probe, the deploy poll, and the `ping-nornis-api-health` availability test. |
 | `GET /status` (API) | *Are the dependencies healthy?* SQL, blob storage and upload signing, Service Bus, worker heartbeat, and AI per provider (Nornis's Azure OpenAI, and OpenAI, Anthropic, Gemini and OpenAI-compatible keys, each from its own recent calls). Anonymous; names and verdicts only. |
-| <https://status.nornis.app> | Both dashboard faces. Hosted on GitHub Pages, deliberately outside Azure, so it still loads when the system it reports on does not. |
+| <https://status.nornis.munkyc.dev> | Both dashboard faces. Hosted on GitHub Pages, deliberately outside Azure, so it still loads when the system it reports on does not. |
 
 [`docs/runbooks/`](docs/runbooks/README.md) has one doc per nameable failure mode, and every
 Azure alert links to its own from its description. `./scripts/dlq.ps1` peeks, resubmits and
@@ -264,7 +264,7 @@ them as its managed identity, and so do these scripts, as your `az login`.
 ```text
 src/            Application source (see the table above)
 tests/          One test project per source project
-ci/pages/       The static engineering dashboard published to status.nornis.app
+ci/pages/       The static engineering dashboard published to status.nornis.munkyc.dev
 docs/features/  Per-feature design docs, numbered in build order (index in its README)
 docs/runbooks/  One doc per nameable failure mode, linked from every Azure alert
 docs/           Images
