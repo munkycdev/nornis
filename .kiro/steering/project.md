@@ -1,5 +1,14 @@
 # Nornis - AI-First World Memory
 
+> **Amendment (2026-12-28):** the "AI: Azure OpenAI" line in the Tech Stack below is now one
+> provider of several. Since feature 39 (Nornis 3.10) a world's AI runs on its creator's own
+> OpenAI, Anthropic or Google Gemini key, or an OpenAI-compatible endpoint, through
+> Microsoft.Extensions.AI and each provider's SDK; Nornis's own Azure OpenAI deployments pay
+> when the creator has no key for a task, and always for embeddings. Pictures (covers, key art)
+> are OpenAI's GPT-Image-2.6 on the creator's key. Sign-in is Auth0 with Discord, Google and
+> Microsoft (feature 33). The runtime is .NET 11. `architecture.md` and
+> `observability-and-costs.md` carry the detail.
+
 > **Amendment (2026-11-08):** `docs/plans/` was removed on 2026-09-10 and the empty
 > `.kiro/specs/` on 2026-11-08. Design decisions live in `docs/features/` only, one numbered
 > folder per feature; the "Document design decisions in `.kiro/specs/`" convention below and

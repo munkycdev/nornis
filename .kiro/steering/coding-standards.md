@@ -1,5 +1,15 @@
 ﻿# Coding Standards
 
+> **Amendment (2026-12-28): two Blazor analyzer rules from .NET 11** (Nornis 3.41).
+> `BL0012` ("StateHasChanged is unnecessary") fails the build: remove a redundant
+> `StateHasChanged`, and where a method needs one because it also runs from
+> `WorldState.Changed` or mid-handler, keep it under `#pragma warning disable BL0012` with the
+> reason on the line above. `BL0016` (JS interop without a try/catch) is a hint: a JS call that
+> only acts on the browser and may find the circuit gone goes through
+> `JsRuntimeExtensions.TryInvokeVoidAsync` (or `TryCopyTextAsync`), the one place that catch
+> lives, while a call whose answer the code uses must throw. The reasoning is in the root
+> `.globalconfig`.
+
 > **Amendment (2026-08-02):** the solution layout below still lists `Nornis.Shared` and
 > `Nornis.Shared.Tests`. Both were deleted on 2026-08-01 (`1f21e55`): the project was
 > empty, referenced by all five siblings, and its test project asserted `true`. Web owns
