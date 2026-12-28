@@ -227,7 +227,12 @@ once, created by the SQL server's Entra admin:
 
 ```powershell
 dotnet run scripts/sql-identity-users.cs -- --deployer <name>=<appId>
+./scripts/allow-sql-firewall.ps1 -ClientId <appId>
 ```
+
+The second command lets it open the SQL server's firewall to its own machine while the migrations
+run ([`with-sql-firewall.sh`](scripts/with-sql-firewall.sh)): GitHub's machines come from
+addresses the firewall otherwise refuses.
 
 To apply or list migrations from your own machine, see
 [`docs/runbooks/migration-missed.md`](docs/runbooks/migration-missed.md). Since 2026-09-08 the

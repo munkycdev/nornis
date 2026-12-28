@@ -142,7 +142,8 @@ jobs:
           # Without this, the credential chain tries sources a runner doesn't have before the CLI.
           AZURE_TOKEN_CREDENTIALS: AzureCliCredential
         run: |
-          dotnet ef database update --no-build \
+          scripts/with-sql-firewall.sh github-nornis \
+            dotnet ef database update --no-build \
             --project src/Nornis.Infrastructure --startup-project src/Nornis.Api \
             --connection "Server=tcp:sql-chronicis-dev.database.windows.net,1433;Initial Catalog=nornis-db;Authentication=Active Directory Default;Encrypt=True;Connect Timeout=60"
 

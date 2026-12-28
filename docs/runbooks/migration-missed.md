@@ -27,6 +27,9 @@ something unusual:
   back, any before it stay applied, and the old revision is still serving.
 - **The deploy identity lost its database user.** The job cannot sign in. Create it again:
   `dotnet run scripts/sql-identity-users.cs -- --deployer <name>=<appId>`.
+- **The firewall refused GitHub's machine** ("is not allowed to access the server").
+  `scripts/with-sql-firewall.sh` lets it in, and needs the right that
+  `./scripts/allow-sql-firewall.ps1 -ClientId <appId>` gives. A new rule can take five minutes.
 - **An image was rolled out by hand** from a commit whose migrations never ran.
 
 ## Diagnose
