@@ -1,4 +1,4 @@
-#:package Microsoft.Data.SqlClient@6.1.6
+#:package Microsoft.Data.SqlClient@7.1.2
 
 // Creates the contained database users through which the container apps reach nornis-db as
 // their managed identities, and grants them read and write. The one provisioning step
@@ -8,7 +8,10 @@
 //
 //   dotnet run scripts/sql-identity-users.cs -- ca-nornis-api=<appId> ca-nornis-worker=<appId>
 //
-// where <appId> is the identity's application (client) id — `az ad sp show --id <principalId>
+//   dotnet run scripts/sql-identity-users.cs -- --deployer <name>=<appId>
+//
+// The second form is for the identity GitHub deploys with: it also gives db_ddladmin, so that
+// deploy.yml can apply migrations. <appId> is the identity's application (client) id — `az ad sp show --id <principalId>
 // --query appId -o tsv`. The server and database default to the live ones; override with
 // SQL_SERVER and SQL_DATABASE. The token comes from `az account get-access-token --resource
 // https://database.windows.net/`, minted here, so nothing is typed and nothing is stored.
@@ -25,6 +28,11 @@ using Microsoft.Data.SqlClient;
 var server = Environment.GetEnvironmentVariable("SQL_SERVER") ?? "sql-chronicis-dev.database.windows.net";
 var database = Environment.GetEnvironmentVariable("SQL_DATABASE") ?? "nornis-db";
 
+var deployer = args.Contains("--deployer");
+string[] roles = deployer
+    ? ["db_datareader", "db_datawriter", "db_ddladmin"]
+    : ["db_datareader", "db_datawriter"];
+
 var users = args
     .Select(a => a.Split('=', 2))
     .Where(p => p.Length == 2 && Guid.TryParse(p[1], out _))
@@ -33,7 +41,7 @@ var users = args
 
 if (users.Count == 0)
 {
-    Console.Error.WriteLine("usage: dotnet run scripts/sql-identity-users.cs -- <user-name>=<appId> [...]");
+    Console.Error.WriteLine("usage: dotnet run scripts/sql-identity-users.cs -- [--deployer] <user-name>=<appId> [...]");
     return 2;
 }
 
@@ -68,20 +76,11 @@ foreach (var (name, appId) in users)
             DECLARE @stmt nvarchar(max) = N'CREATE USER [{name}] WITH SID = ' + CONVERT(nvarchar(64), @sid, 1) + N', TYPE = E;';
             EXEC sp_executesql @stmt;
         END
-        IF NOT EXISTS (SELECT 1 FROM sys.database_role_members rm
-                       JOIN sys.database_principals r ON r.principal_id = rm.role_principal_id
-                       JOIN sys.database_principals m ON m.principal_id = rm.member_principal_id
-                       WHERE r.name = 'db_datareader' AND m.name = N'{name}')
-            ALTER ROLE db_datareader ADD MEMBER [{name}];
-        IF NOT EXISTS (SELECT 1 FROM sys.database_role_members rm
-                       JOIN sys.database_principals r ON r.principal_id = rm.role_principal_id
-                       JOIN sys.database_principals m ON m.principal_id = rm.member_principal_id
-                       WHERE r.name = 'db_datawriter' AND m.name = N'{name}')
-            ALTER ROLE db_datawriter ADD MEMBER [{name}];
+        {string.Join('\n', roles.Select(role => $"IF IS_ROLEMEMBER('{role}', N'{name}') = 0 ALTER ROLE {role} ADD MEMBER [{name}];"))}
         """;
     await using var command = new SqlCommand(sql, connection);
     await command.ExecuteNonQueryAsync();
-    Console.WriteLine($"ensured user {name} (db_datareader, db_datawriter)");
+    Console.WriteLine($"ensured user {name} ({string.Join(", ", roles)})");
 }
 
 await using (var list = new SqlCommand(

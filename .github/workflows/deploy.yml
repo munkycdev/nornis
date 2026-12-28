@@ -112,14 +112,43 @@ jobs:
               .
           done
 
-  # EF migrations are applied manually, before pushing a commit that needs them:
-  #   dotnet ef database update --project src/Nornis.Infrastructure --startup-project src/Nornis.Api
-  # (the design-time factory reads the API's user secrets, which hold the password-less prod
-  # connection string; the developer's az login is the credential). They must stay additive —
-  # the old revision keeps serving until the rollout below.
-  deploy:
+  # Applies the EF migrations the database doesn't have; most pushes have none, and then this
+  # changes nothing. It runs once the tests and images are good, so a red build leaves the
+  # database alone, and before the rollout, so migrations must stay additive: the old revision
+  # keeps serving on the new schema until the new one is ready, and for good if it never is.
+  # Each migration runs in its own transaction, so one that fails is undone whole. The identity
+  # is a database user with the rights `sql-identity-users.cs -- --deployer` gives.
+  migrate:
     runs-on: ubuntu-latest
     needs: [test, build]
+    # A branch's migrations must not reach production before its code is on main.
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-dotnet
+      - run: dotnet tool restore
+      - run: dotnet build src/Nornis.Api
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Apply the migrations the database is missing
+        env:
+          # Without this, the credential chain tries sources a runner doesn't have before the CLI.
+          AZURE_TOKEN_CREDENTIALS: AzureCliCredential
+        run: |
+          dotnet ef database update --no-build \
+            --project src/Nornis.Infrastructure --startup-project src/Nornis.Api \
+            --connection "Server=tcp:sql-chronicis-dev.database.windows.net,1433;Initial Catalog=nornis-db;Authentication=Active Directory Default;Encrypt=True;Connect Timeout=60"
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: migrate
     steps:
       - name: Azure login (OIDC)
         uses: azure/login@v3
@@ -156,11 +185,9 @@ jobs:
             if [ "$SECONDS" -ge "$deadline" ]; then
               # /health names what is failing, so this can say which of the two very
               # different failures happened instead of only that three minutes elapsed.
-              # Still fails either way — a deploy sitting behind an unapplied migration is
-              # broken, it is just broken in a way with a known five-line remedy.
               body=$(curl -sS https://api.nornis.munkyc.dev/health || true)
               if echo "$body" | grep -q 'pending-migrations'; then
-                echo "::error::Migration not applied. Run \`dotnet ef database update\` against prod — docs/runbooks/migration-missed.md — then re-run this job."
+                echo "::error::A migration is still pending although the migrate job passed. See docs/runbooks/migration-missed.md."
               else
                 echo "::error::API /health did not return 200 within 3 minutes of the rollout."
               fi
