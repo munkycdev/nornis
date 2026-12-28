@@ -13,7 +13,7 @@ two in the morning. If a step says "investigate", it is not finished.
 | [Dead-letter queue non-empty](dead-letter-queue.md) | `nornis-sb-deadletter` |
 | [AI paused](ai-paused.md) | `/status` → `azure-openai` Degraded, "paused by an operator" |
 | [AI call failures](ai-call-failures.md) | `nornis-ai-call-failures`; `/status` → `azure-openai` Degraded |
-| [Budget cap hit](budget-cap-hit.md) | No alert — surfaces as users reporting extraction refusals |
+| [Budget cap hit](budget-cap-hit.md) | No alert — surfaces as users reporting extraction, Ask or Prep refusals |
 | [Database under pressure](database-pressure.md) | `nornis-sql-dtu`; `/status` slow or `sql` Unhealthy |
 | [Auth0 outage](auth0-outage.md) | Nobody can sign in; `/status` stays green |
 | [Log ingestion spike](log-ingestion-spike.md) | `nornis-log-ingestion-spike` |
@@ -44,8 +44,11 @@ Two endpoints, two meanings, and it matters which one you are reading:
   reports here, and the body names it when it fails. Read by the Container Apps readiness
   probe, by `deploy.yml`, and by the `ping-nornis-api-health` availability test — so a 503
   here pages someone within about fifteen minutes.
-- **`/status`** answers *are the dependencies healthy*. Five checks, anonymous, no
-  detail beyond names and verdicts.
+- **`/status`** answers *are the dependencies healthy*. Ten checks, anonymous, no
+  detail beyond names and verdicts: `sql`, `blob-storage`, `blob-sas`, `service-bus`,
+  `worker-heartbeat`, and one per AI provider — `azure-openai` (Nornis's own resource) and
+  `ai-openai`, `ai-anthropic`, `ai-gemini`, `ai-openai-compatible` (users' keys), each read
+  from its own recent calls, so an idle provider reads Healthy.
 
 ## Not yet written
 

@@ -15,6 +15,8 @@
 > recent traffic, recorded by the AI call binder. A refusal (no key, a rejected key, an account
 > out of credit) is never recorded there and writes no usage row: nothing was charged, and it says
 > nothing about the provider. Costs gains a "Paid by" breakdown (`…/costs/by-funding`).
+> *(2026-12-28: `ai-anthropic` and `ai-gemini` joined with those providers, so `/status` has
+> ten checks; the runbooks index lists them.)*
 
 > **Amendment (July 2026):** Observability runs on **Azure Monitor / Application
 > Insights** (`appi-nornis`) via OpenTelemetry, not DataDog — read every DataDog

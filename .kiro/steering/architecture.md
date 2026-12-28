@@ -1,5 +1,14 @@
 # Architecture
 
+> **Amendment (2026-12-28): addresses, runtime and where the booklet renders.** The two
+> addresses under "Public Ingress" (and the AKS "Ingress" lines) below are now
+> `https://nornis.munkyc.dev` (the Web; `nornis.app` redirects there) and
+> `https://api.nornis.munkyc.dev` (the API); the Auth0 API identifier keeps the name
+> `https://api.nornis.app`. `azure-hosting.md` carries both
+> moves. Every project targets .NET 11 (`global.json`: SDK 11.0.100, Microsoft.Testing.Platform
+> runner). The Prep booklet PDF (QuestPDF and SkiaSharp) renders in the **API**, because Web
+> must not reference Application; the Web reaches it through a proxy route.
+
 > **Amendment (2026-09-09):** the Preferred Stack and the three hosting sections below ("AKS
 > Guidance", "Terraform vs Helm", "Environments") describe a platform that was never built.
 > What runs: **Azure Container Apps** (`ca-nornis-{api,web,worker}`), images on **GitHub

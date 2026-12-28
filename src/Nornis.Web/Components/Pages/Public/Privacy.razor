@@ -13,18 +13,49 @@
     <h2>What we collect</h2>
     <p>
         Nornis stores what you give it: world names, sources (session notes, journals,
-        transcripts, links), and the entries, facts, and storylines derived from them. Your
+        transcripts, handwritten pages, images, uploaded files, links), adventures you prepare,
+        and the entries, facts, and storylines derived from them. Your
         account carries only what sign-in requires — a username, an email address, and the
-        identifier from our sign-in provider. We do not store passwords.
+        identifier from our sign-in provider for each sign-in you link (Discord, Google or
+        Microsoft). We do not store passwords.
+    </p>
+    <p>
+        If you add your own AI key, it is checked with its provider when you save it and stored
+        encrypted. It pays only for the AI work of worlds you created and of what you start outside
+        a world, and only its last four characters are ever shown, to you.
     </p>
 
     <h2>How AI processing works</h2>
     <p>
-        When you submit a source for extraction or ask the Loremaster a question, the relevant
-        world content is sent to our AI provider (Azure OpenAI) to generate the response. That
-        content is not used to train AI models. We record token counts, costs, and timing for
-        each AI operation — visible to you on your world's Costs page — but we do not log
-        prompt content.
+        When a source is read for extraction, the Loremaster answers a question, Prep drafts or
+        talks through an adventure, or a cover or key art is painted, the world content that work
+        needs is sent to an AI provider. Which one depends on who pays for the world's AI: the
+        world's creator, on their own OpenAI, Anthropic or Google Gemini key or an
+        OpenAI-compatible service they name, or otherwise Nornis, on Azure OpenAI. Pictures are
+        painted by OpenAI on the creator's own key. Indexing for search always runs on Nornis's
+        Azure OpenAI.
+    </p>
+    <p>
+        Content sent to Nornis's own Azure OpenAI resource is not used to train AI models. When a
+        world runs on its creator's own key, that provider's terms for the key apply, and the
+        provider bills the creator directly. We record token counts, costs, timing and who paid
+        for each AI operation (visible on your world's Costs page), but we do not log prompt
+        content. What you write in Prep's conversation is kept with the adventure, for its GM
+        only.
+    </p>
+    <p>
+        Web research in Prep is off until the GM turns it on for one message. When it is on, the
+        provider of the creator's key searches the web for that message, and the pages it drew
+        on are listed under the answer.
+    </p>
+
+    <h2>Bibliotaph</h2>
+    <p>
+        If a GM connects <a href="https://bibliotaph.online" target="_blank" rel="noopener">Bibliotaph</a>,
+        Nornis's sister library, it keeps a sign-in grant for that connection and exchanges with
+        Bibliotaph what the connection needs: the world's name and when it changes or is
+        deleted, the list of its books, the passages a question searches for, and the pages you
+        file as excerpts. Disconnecting stops the exchange.
     </p>
 
     <h2>Visibility inside a world</h2>
@@ -42,14 +73,22 @@
         link can read the world without signing in or creating an account, but only its
         party-visible material: a public visitor is treated as an anonymous Observer, so private
         and GM-only items never appear. What's shared is limited to the world's Overview, Codex,
-        Timeline, and Sessions. Turning public access off closes the link again.
+        Timeline, Map, Campaigns and Sources, and its key art. Turning public access off closes
+        the link again.
+    </p>
+    <p>
+        A GM can also let visitors ask the Loremaster, behind a monthly spending cap they set.
+        A visitor's question is sent to the world's AI provider like any other, answered only from
+        party-visible material, and paid for by the world's creator.
     </p>
 
     <h2>What we don't do</h2>
     <p>
         We don't sell your data. We don't share world content with third parties beyond the
         infrastructure needed to run the service (hosting, database, and AI processing). We
-        don't use your world content for advertising or model training.
+        don't use your world content for advertising or model training. Where a world runs on its
+        creator's own AI key, the provider of that key processes its content under the creator's
+        agreement with them.
     </p>
 
     <h2>Deletion</h2>
