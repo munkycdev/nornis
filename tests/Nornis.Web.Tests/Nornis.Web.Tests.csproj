@@ -13,7 +13,7 @@
     <!-- The DataProtection package this project restores (the Web app gets it from the shared
          framework instead) pulls System.Security.Cryptography.Xml and Pkcs 10.0.10, which carry
          high-severity advisories. Same reason as above: pin the patched line. -->
-    <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="11.0.1" />
     <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.1" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
