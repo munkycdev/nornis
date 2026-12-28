@@ -41,8 +41,8 @@ public class UserProvisioningMiddleware
         _next = next;
         _logger = logger;
         // Access tokens carry profile data only as namespaced custom claims, added by
-        // the tenant's post-login Action. The namespace is shared with Chronicis.
-        _claimsNamespace = (configuration["Auth0:ClaimsNamespace"] ?? "https://chronicis.app").TrimEnd('/');
+        // the tenant's post-login Action.
+        _claimsNamespace = (configuration["Auth0:ClaimsNamespace"] ?? "https://munkyc.dev").TrimEnd('/');
     }
 
     public async Task InvokeAsync(

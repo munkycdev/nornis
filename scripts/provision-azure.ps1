@@ -69,13 +69,12 @@ param(
     [string]$ImageTag = "bootstrap",
     # Auth0 tenant wiring. None of these are secrets — the client secret is the only one, and
     # it comes from the Nornis.Web user-secrets store. ClaimsNamespace matches the tenant's
-    # post-login Action, which stamps profile claims under this prefix; the chronicis.app value
-    # predates the Nornis rename and is shared with Chronicis — changing it here without
-    # changing the Action would break user provisioning.
+    # post-login Action, which stamps profile claims under this prefix.
+    # Changing it here without changing the Action would break user provisioning.
     [string]$Auth0Domain = "auth.munkyc.dev",
     # The audience is a name in Auth0, not an address: the API is at api.nornis.munkyc.dev.
     [string]$Auth0Audience = "https://api.nornis.app",
-    [string]$Auth0ClaimsNamespace = "https://chronicis.app",
+    [string]$Auth0ClaimsNamespace = "https://munkyc.dev",
     [string]$Auth0WebClientId = "dMNCPqm8QMRar6Cw1nKVajXwV6aP9d5q"
 )
 
