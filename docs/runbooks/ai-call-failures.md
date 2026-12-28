@@ -3,8 +3,15 @@
 ## Symptom
 
 `nornis-ai-call-failures` fires (severity 1). `/status` may show `azure-openai` as
-**Degraded**, though it will not if the failures are only in the worker — that check reads
-API-side calls only, because the monitor behind it is per-process.
+**Degraded** — or, for a world on its creator's own key, that provider's check (`ai-openai`,
+`ai-anthropic`, `ai-gemini`, `ai-openai-compatible`) — though it will not if the failures
+are only in the worker: those checks read API-side calls only, because the monitor behind
+them is per-process.
+
+A refusal *of a user's key* (none for the task, rejected, out of credit) is not a failure
+here: it is never recorded against the provider and writes no usage row. The user sees the
+key named and fixes it under Your account → AI; sources it failed are read again once a
+working key is saved.
 
 The alert exists because of a specific incident: on 2026-07-27 an unsupported
 `max_tokens` parameter took every AI feature down, and the same rejection had silently

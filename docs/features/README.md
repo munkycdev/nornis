@@ -40,7 +40,7 @@ simply never used, and it stays unused so that every existing reference keeps it
 | 27 | Shelf links | 2026-09-10 | The whole party-visible surface behind a link; expiry; links for members |
 | 28 | The public face, brought up to date | 2026-09-10 | A per-world switch to withhold player names; a public character page; campaign filtering on the public Sources tab |
 | 29 | Prep (Nornis 3.0) | 2026-11-02 (all five phases) | A persisted side conversation per Adventure; one-click PDF filing from a worker; the booklet reaching Bibliotaph; telling extraction which Adventure a session ran; printing only the props |
-| 30 | Prep 3.1 (side conversation, threads to use) | 2026-11-02 (all three phases) | One-click PDF (deferred); telling extraction which Adventure a session ran; printing only the props |
+| 30 | Prep 3.1 (side conversation, threads to use) | 2026-11-02 (all three phases); the section drafter and Threads to use were removed in Nornis 3.30, leaving Talk it through | One-click PDF (deferred); telling extraction which Adventure a session ran; printing only the props |
 | 31 | Bibliotaph (Nornis 3.2) | Shipped 2026-11-02 (Phases A to G; cutover H waits) | A "read in Bibliotaph" link for the creator; Nornis's own PDF index until the cutover (Phase H) |
 | 32 | Adventure details (Nornis 3.4) | 2026-11-03 (Phases A to C; live walk C7 is Dave's) | Editing type, publisher or author (fixed by Dave); details for Library uploads that are not prints; using the details in drafting |
 | 33 | Several sign-ins per account (Nornis 3.3) | 2026-11-02 | Merging two existing accounts (a one-off, by hand); showing when each sign-in was last used |
@@ -54,9 +54,13 @@ simply never used, and it stays unused so that every existing reference keeps it
 | 41 | Talk it through writes into the design draft (Nornis 3.12) | 2026-11-06 (Phases A and B; the migration and live walk are Dave's) | Streaming text live into the editor; Section mode writing on its own; a "suggest only" switch |
 | 42 | World as hero: key art, the Home hero, type colours (Nornis 3.15, 3.16) | 2026-11-08 (Phase B as 3.15, Phases C and D as 3.16); the surface fixes from the same review shipped as 3.14 | An image per codex entry; an accent derived from the art; the Loremaster writing a key-art brief |
 | 43 | Reduce noise: significance at extraction, a stricter Storyline, retired storylines seen (Nornis 3.21) | 2026-11-08 (Phase A; the measure on Symbaroum is Dave's) | A server-side cap on Storyline creates; significance stored on the proposal for queue tiering; the check-in and editorial brief became feature 44 |
-| 44 | Check-in: a few questions every few sessions about what the record is tracking, answers that tidy the record, and standing instructions extraction reads (Nornis 3.42) | 2026-11-12 (Phases A–D; the migration, the deploy and the first Symbaroum check-in are Dave's) | Auto-opening on Home without Ask me now (the card offers it when due); a question per texture cluster beyond predicates; editing an instruction in place (remove and re-add) |
+| 44 | Check-in: a few questions every few sessions about what the record is tracking, answers that tidy the record, and standing instructions extraction reads (Nornis 3.42) | 2026-11-12 (Phases A–D; migrated and live the same day; the first Symbaroum check-in is Dave's) | Auto-opening on Home without Ask me now (the card offers it when due); a question per texture cluster beyond predicates; editing an instruction in place (remove and re-add) |
 | 45 | Refine art: Flare drafts, a Sunburst refine of a chosen option (Nornis 3.27) | 2026-11-11 (Phase A; the live check is Dave's) | Picking the refine instruction; an exact re-render (the image API takes no seed); refining uploads |
 | 46 | Scroll banner cover: full-page art, the title in a drawn gilded frame, the author line in a colour measured against the art (Nornis 3.29) | 2026-11-11 (Phase A; the live check is Dave's) | A bundled or generated scroll; a second scroll for the author |
+
+Not every release has a feature folder: many since 3.13 (layout, settings, the UX audit
+fixes, the .NET 11 move) shipped from their pull requests alone. The in-app change log at
+`/changelog` is the record of every release.
 
 Some work was sequenced outside this folder: the August operations and test-quality backlog
 lived in `docs/plans/` until 2026-09-10, when the finished plans were removed (they remain in

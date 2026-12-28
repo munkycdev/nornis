@@ -1,5 +1,19 @@
 # CI/CD
 
+> **Amendment (2026-12-28): the gates as they run.** `ci.yml` (pull requests) restores,
+> builds with warnings as errors, fails on any vulnerable package (`dotnet list package
+> --vulnerable --include-transitive`, grepped, because it exits 0 on findings), runs the whole
+> suite with coverage reported but never gated, and checks `dotnet format`. `deploy.yml` (push
+> to `main`) runs the same tests and format check beside the image builds (GHCR), rolls the
+> three container apps forward with OIDC, then **verifies the rollout**: it waits for the latest
+> API and Web revisions to be the ones ready and serving, not just for the job to go green, and
+> warms the new revision. A coverage job then publishes the dashboard to GitHub Pages
+> (`status.nornis.app`). Dependabot (`.github/dependabot.yml`) opens weekly NuGet and Actions
+> PRs, grouping minor and patch bumps, with `OpenAI` held below 2.15 until
+> Microsoft.Extensions.AI.OpenAI moves. Code scanning is GitHub's CodeQL default setup,
+> configured in the repository's settings rather than as a workflow. Migrations are still applied
+> by hand before the commit that needs them is merged.
+
 > **Amendment (July 2026):** Three departures from the text below, all settled.
 > Infrastructure is provisioned by **`scripts/provision-azure.ps1`** (az CLI), not
 > Terraform — deferred until a second environment exists (see `azure-hosting.md`);
