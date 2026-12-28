@@ -6,7 +6,7 @@ The deploy run fails at **Verify the rollout**, naming `pending-migrations`. Or 
 returns **503** and names it, immediately after a deploy.
 
 ```bash
-curl -s -w " [%{http_code}]\n" https://api.nornis.app/health
+curl -s -w " [%{http_code}]\n" https://api.nornis.munkyc.dev/health
 # {"status":"Unhealthy","failing":["pending-migrations"]} [503]
 ```
 
@@ -61,7 +61,7 @@ so traffic stays on the old one.
 ## Verify
 
 ```bash
-curl -s -w " [%{http_code}]\n" https://api.nornis.app/health
+curl -s -w " [%{http_code}]\n" https://api.nornis.munkyc.dev/health
 # {"status":"Healthy","failing":[]} [200]
 ```
 
@@ -74,7 +74,7 @@ Apply migrations **before** pushing, not after. The sequence that avoids this en
 
 1. `dotnet ef migrations list` (with the two `--project` flags above) — confirm what is pending
 2. `dotnet ef database update` — apply it
-3. `curl https://api.nornis.app/health` — old code, new schema, still Healthy
+3. `curl https://api.nornis.munkyc.dev/health` — old code, new schema, still Healthy
 4. Push
 
 Step 3 is the one people skip and the one that proves the migration was additive.

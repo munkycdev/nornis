@@ -6,7 +6,7 @@ Nobody can sign in. Existing sessions keep working until their tokens expire, so
 often arrives as a trickle rather than a cliff — a few users at first, then everyone.
 
 Nothing fires. Both availability tests stay green: `nornis.munkyc.dev/welcome` is a public page
-that renders without Auth0, and `api.nornis.app/health` reports on migrations, not identity.
+that renders without Auth0, and `api.nornis.munkyc.dev/health` reports on migrations, not identity.
 `/status` will be **entirely green** too: Auth0 is not one of the five dependency checks,
 because the API validates JWTs against cached signing keys and does not call Auth0 per
 request.
@@ -19,7 +19,7 @@ log in, because nothing anywhere exercises a sign-in.
 | | |
 | --- | --- |
 | Domain | `auth.munkyc.dev` (custom domain; was `auth.nornis.app` until 2026-10-28) |
-| API audience | `https://api.nornis.app` |
+| API audience | `https://api.nornis.app` (a name in Auth0, not an address) |
 | Tenant | The shared MunkyC tenant, also used by Velum and Bibliotaph — an outage or a misconfiguration here affects all of them |
 
 The Web host holds `Auth0__ClientId` / `Auth0__ClientSecret` and runs the OIDC login flow;

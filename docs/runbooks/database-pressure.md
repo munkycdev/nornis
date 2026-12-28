@@ -64,7 +64,7 @@ in the morning.
 ## Verify
 
 ```bash
-curl -s -w "\ntotal=%{time_total}s\n" https://api.nornis.app/status
+curl -s -w "\ntotal=%{time_total}s\n" https://api.nornis.munkyc.dev/status
 ```
 
 Warm, every check should answer in well under a second. Durations in the seconds mean

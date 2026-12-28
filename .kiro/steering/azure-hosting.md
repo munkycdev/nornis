@@ -1,5 +1,14 @@
 # Azure Hosting and Infrastructure
 
+> **Amendment (2026-12-27): the API's address is `https://api.nornis.munkyc.dev`.** It was
+> `https://api.nornis.app`. The status page, the deploy checks and the Bibliotaph callback
+> (`Bibliotaph:CallbackUrl`) use the new one; the callers outside this repo are
+> `Api__BaseUrl` on `ca-nornis-web`, `Nornis__ApiBase` on `bibliotaph-app` and the
+> `ping-nornis-api-health` availability test. The Auth0 API identifier stays
+> `https://api.nornis.app`: it is a name that tokens are issued for, needs no DNS, and cannot
+> be edited in Auth0. Read `https://api.nornis.app` as an address, here and in
+> `architecture.md` and `observability-and-costs.md`, as the new one.
+
 > **Amendment (2026-12-26): the Web's address is configuration.** Dave is moving Nornis from
 > `nornis.app` to `nornis.munkyc.dev`, with the old address redirecting. The Web reads its public
 > address from `Site:PublicUrl` (`SiteAddress`, the one place it lives) and the hosts it used to

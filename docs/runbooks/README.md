@@ -30,7 +30,7 @@ Chronicis-named resource and cannot be renamed (`sql-chronicis-dev` in `rg-chron
 
 | | |
 | --- | --- |
-| API | `ca-nornis-api` → <https://api.nornis.app> |
+| API | `ca-nornis-api` → <https://api.nornis.munkyc.dev> |
 | Web | `ca-nornis-web` → <https://nornis.munkyc.dev> (<https://nornis.app> redirects there) |
 | Worker | `ca-nornis-worker` — no ingress, `minReplicas 0`, wakes on queue depth |
 | Service Bus | `sb-nornis-dev`, queues `source-extraction` and `library-indexing` |

@@ -70,7 +70,7 @@ per-world daily budgets are what bound the spend from here.
 ## Verify
 
 ```bash
-curl -s https://api.nornis.app/status
+curl -s https://api.nornis.munkyc.dev/status
 ```
 
 `azure-openai` returns to Healthy — or to the idle wording, if nothing has called since.
