@@ -36,7 +36,7 @@ Chronicis-named resource and cannot be renamed (`sql-chronicis-dev` in `rg-chron
 | Service Bus | `sb-nornis-dev`, queues `source-extraction` and `library-indexing` |
 | Database | `nornis-db` on `sql-chronicis-dev.database.windows.net` (Basic, 5 DTU; Entra-only — no SQL logins) |
 | Telemetry | `appi-nornis` |
-| Status | <https://status.nornis.app> (GitHub Pages — outside Azure on purpose) |
+| Status | <https://status.nornis.munkyc.dev> (GitHub Pages — outside Azure on purpose) |
 
 Two endpoints, two meanings, and it matters which one you are reading:
 
