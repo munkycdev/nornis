@@ -6,8 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="FsCheck" Version="3.6.0" />
-    <PackageReference Include="FsCheck.NUnit" Version="3.6.0" />
+    <PackageReference Include="FsCheck" Version="3.6.1" />
+    <PackageReference Include="FsCheck.NUnit" Version="3.6.1" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.1" />
     <PackageReference Include="NSubstitute" Version="6.2.0" />
