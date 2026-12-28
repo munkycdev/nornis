@@ -2,7 +2,7 @@
 
 ## Symptom
 
-The deploy run fails at **Verify the rollout**, naming `pending-migrations`. Or `/health`
+The deploy run fails at **migrate**, and nothing was rolled out. Or `/health`
 returns **503** and names it, immediately after a deploy.
 
 ```bash
@@ -20,9 +20,14 @@ that touches a missing table — usually found by a user, not by us.
 
 ## Why it happens
 
-Migrations are applied **by hand, before** the deploy that needs them. Nothing in
-`deploy.yml` runs them. A push that carries a migration and is not preceded by that step
-produces exactly this.
+The `migrate` job in `deploy.yml` applies migrations before each rollout, so this takes
+something unusual:
+
+- **A migration failed.** The job is red and names the SQL error. That migration was rolled
+  back, any before it stay applied, and the old revision is still serving.
+- **The deploy identity lost its database user.** The job cannot sign in. Create it again:
+  `dotnet run scripts/sql-identity-users.cs -- --deployer <name>=<appId>`.
+- **An image was rolled out by hand** from a commit whose migrations never ran.
 
 ## Diagnose
 
@@ -46,13 +51,16 @@ reach the database. Go to [database-pressure.md](database-pressure.md).
 
 ## Remedy
 
-Apply the migration. The old revision keeps serving throughout — migrations are additive
-by policy, so the running code tolerates the new schema.
+Fix the cause and re-run the failed jobs, or push the fix. To apply the migrations from your
+own machine instead:
 
 ```bash
 dotnet ef database update \
   --project src/Nornis.Infrastructure --startup-project src/Nornis.Api
 ```
+
+The old revision keeps serving throughout — migrations are additive by policy, so the running
+code tolerates the new schema.
 
 The window between deploy and migration is genuinely an outage for anything touching the
 new schema, and the readiness probe is what contains it: the new revision never goes ready,
@@ -70,11 +78,6 @@ passes.
 
 ## Prevention
 
-Apply migrations **before** pushing, not after. The sequence that avoids this entirely:
-
-1. `dotnet ef migrations list` (with the two `--project` flags above) — confirm what is pending
-2. `dotnet ef database update` — apply it
-3. `curl https://api.nornis.munkyc.dev/health` — old code, new schema, still Healthy
-4. Push
-
-Step 3 is the one people skip and the one that proves the migration was additive.
+The pull request's `migrations` check applies every migration to an empty database with the
+deploy's own rights. It cannot see production's data, so read a migration that rewrites rows
+with that in mind, and keep every migration additive.

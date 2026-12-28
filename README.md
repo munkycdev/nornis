@@ -217,24 +217,22 @@ does — gated on tests passing, so images for a failing commit are tagged but n
 Pull requests run [`ci.yml`](.github/workflows/ci.yml) instead: restore, build, test,
 vulnerable-package scan, format.
 
-**EF migrations are *not* applied by the pipeline.** They are run by hand, *before* pushing
-the commit that needs them, and **must stay additive** so the old revision keeps serving
-through the rollout:
+**EF migrations are applied by the pipeline**, after the tests and image builds pass and before
+the rollout. They **must stay additive**, so the old revision keeps serving through it. A
+migration that fails is rolled back and stops the deploy with the old revision still serving.
+Pull requests apply every migration to a throwaway SQL Server with the deploy's own rights.
+
+The deploy signs in to the database as GitHub's Azure identity, which needs its database user
+once, created by the SQL server's Entra admin:
 
 ```powershell
-dotnet ef database update --project src/Nornis.Infrastructure --startup-project src/Nornis.Api
+dotnet run scripts/sql-identity-users.cs -- --deployer <name>=<appId>
 ```
 
-The design-time factory reads the API's user secrets. Set `ConnectionStrings:DefaultConnection`
-there to the production server and database with `Authentication=Active Directory Default` and
-no password: your `az login` is then the credential, and it must be the SQL server's Entra admin
-(or a contained user). If Visual Studio is signed in as a different account it sits ahead of the
-CLI in the credential chain and the login fails — pin the chain with
-`AZURE_TOKEN_CREDENTIALS=AzureCliCredential`. Since 2026-09-08 the deployed apps reach SQL, Blob
-Storage and Service Bus the same way, as their managed identities — see `.kiro/steering/azure-hosting.md`.
-
-Miss that step and `/health` returns 503 until it is run — see
-[`docs/runbooks/migration-missed.md`](docs/runbooks/migration-missed.md).
+To apply or list migrations from your own machine, see
+[`docs/runbooks/migration-missed.md`](docs/runbooks/migration-missed.md). Since 2026-09-08 the
+deployed apps reach SQL, Blob Storage and Service Bus as their managed identities; see
+`.kiro/steering/azure-hosting.md`.
 
 Infrastructure is provisioned by [`scripts/provision-azure.ps1`](scripts/provision-azure.ps1).
 

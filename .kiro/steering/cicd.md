@@ -30,6 +30,11 @@
 > credential at all; only the rollout job authenticates to Azure. See `azure-hosting.md`
 > for why.
 
+> **Amendment (2026-12-27):** Migrations are applied by `deploy.yml`, in a `migrate` job between
+> the tests and the rollout, instead of by hand before pushing. Dave's decision: these are
+> personal apps, so a slower deploy is fine. `ci.yml` proves on every PR that the deploy's
+> database rights are enough for them. They must still be additive.
+
 ## Tooling
 
 Use GitHub Actions for CI/CD.

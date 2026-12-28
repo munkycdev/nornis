@@ -102,3 +102,56 @@ jobs:
       # If this step fails, run `dotnet format` locally and commit what it changes.
       - name: Format Check
         run: dotnet format --verify-no-changes --no-restore
+
+  # The deploy applies migrations as a database user with these three roles and no more
+  # (sql-identity-users.cs, --deployer), so one that needs other rights fails here first. Twice,
+  # because most deploys have nothing new. The passwords exist only in this job's container.
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2025-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: Ci-only-Throwaway-1
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci-only-Throwaway-1 -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 20s
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-dotnet
+      - run: dotnet tool restore
+      - run: dotnet build src/Nornis.Api
+      - run: dotnet build scripts/sql-identity-users.cs
+
+      - name: The deploy user can apply every migration
+        run: |
+          sql() { docker exec -i ${{ job.services.sqlserver.id }} /opt/mssql-tools18/bin/sqlcmd -C -S localhost -b -I "$@"; }
+          sql -U sa -P Ci-only-Throwaway-1 <<'EOF'
+          CREATE DATABASE nornis_deploy;
+          GO
+          CREATE LOGIN deployer WITH PASSWORD = 'Ci-only-Throwaway-2';
+          GO
+          USE nornis_deploy;
+          CREATE USER deployer FOR LOGIN deployer;
+          ALTER ROLE db_datareader ADD MEMBER deployer;
+          ALTER ROLE db_datawriter ADD MEMBER deployer;
+          ALTER ROLE db_ddladmin ADD MEMBER deployer;
+          GO
+          EOF
+          for run in first second; do
+            echo "== $run run"
+            dotnet ef database update --no-build \
+              --project src/Nornis.Infrastructure --startup-project src/Nornis.Api \
+              --connection "Server=localhost,1433;Initial Catalog=nornis_deploy;User Id=deployer;Password=Ci-only-Throwaway-2;TrustServerCertificate=True"
+          done
+          applied=$(sql -U deployer -P Ci-only-Throwaway-2 -d nornis_deploy -h -1 -W -Q 'SET NOCOUNT ON; SELECT COUNT(*) FROM __EFMigrationsHistory')
+          expected=$(find src/Nornis.Infrastructure/Migrations -name '*.Designer.cs' | wc -l)
+          echo "$applied of $expected migrations applied"
+          [ "$applied" -eq "$expected" ]
